@@ -5,20 +5,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spacing } from '@/constants/theme';
 import { API_URL, apiGet, apiPostForm, Listing } from '@/lib/api';
+import { DEMO_LISTINGS } from '@/data/demo-listings';
 
 export default function ItemDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const [item, setItem] = useState<Listing | null>(null);
+  const demoItem = DEMO_LISTINGS.find((listing) => listing.id === Number(id));
+  const [item, setItem] = useState<Listing | null>(demoItem ?? null);
   const [saved, setSaved] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!demoItem);
 
   useEffect(() => {
+    if (demoItem) return;
     apiGet(`/api/items/${id}`)
       .then(setItem)
       .catch(() => setItem(null))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, demoItem]);
 
   async function toggleSaved() {
     if (!item) return;
@@ -49,7 +52,7 @@ export default function ItemDetailScreen() {
       {item && (
         <>
           {item.image ? (
-            <Image source={{ uri: `${API_URL}${item.image}` }} style={styles.image} />
+            <Image source={{ uri: item.image.startsWith('http') ? item.image : `${API_URL}${item.image}` }} style={styles.image} resizeMode="cover" />
           ) : (
             <View style={styles.imagePlaceholder}><Text style={styles.category}>{item.category}</Text></View>
           )}

@@ -1,29 +1,28 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset, Spacing } from '@/constants/theme';
-import { API_URL, apiGet, CATEGORIES, Listing } from '@/lib/api';
+import { CATEGORIES } from '@/lib/api';
+import { DEMO_LISTINGS } from '@/data/demo-listings';
 
 export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Listing[]>([]);
   const [category, setCategory] = useState('Бүх зар');
   const [condition, setCondition] = useState('Бүх төлөв');
   const [sort, setSort] = useState('latest');
 
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (query) params.set('q', query);
-    if (category !== 'Бүх зар') params.set('category', category);
-    if (condition !== 'Бүх төлөв') params.set('condition', condition);
-    if (sort !== 'latest') params.set('sort', sort);
-    apiGet(`/api/items${params.size ? `?${params}` : ''}`)
-      .then(setResults)
-      .catch(() => setResults([]));
-  }, [query, category, condition, sort]);
+  const normalizedQuery = query.trim().toLowerCase();
+  let results = DEMO_LISTINGS.filter((item) => {
+    const matchesQuery = !normalizedQuery || [item.title, item.place, item.category].some((value) => value.toLowerCase().includes(normalizedQuery));
+    const matchesCategory = category === 'Бүх зар' || item.category === category;
+    const matchesCondition = condition === 'Бүх төлөв' || item.condition === condition;
+    return matchesQuery && matchesCategory && matchesCondition;
+  });
+  if (sort === 'price_asc') results = [...results].sort((a, b) => (a.price || 0) - (b.price || 0));
+  if (sort === 'price_desc') results = [...results].sort((a, b) => (b.price || 0) - (a.price || 0));
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <Text style={styles.heading}>Хайлт</Text>
@@ -36,7 +35,7 @@ export default function SearchScreen() {
       <ScrollView contentContainerStyle={[styles.feed, { paddingBottom: insets.bottom + BottomTabInset }]}>
         {results.map((item) => (
           <Pressable key={item.id} style={styles.card} onPress={() => router.push({ pathname: '/item/[id]', params: { id: String(item.id) } })}>
-            {item.image ? <Image source={{ uri: `${API_URL}${item.image}` }} style={styles.image} /> : <View style={[styles.image, styles.imagePlaceholder]}><Text style={styles.placeholderText}>{item.category?.slice(0, 2).toUpperCase()}</Text></View>}
+            {item.image ? <Image source={{ uri: item.image }} style={styles.image} resizeMode="cover" /> : <View style={[styles.image, styles.imagePlaceholder]}><Text style={styles.placeholderText}>{item.category?.slice(0, 2).toUpperCase()}</Text></View>}
             <View style={styles.body}><Text numberOfLines={2} style={styles.title}>{item.title}</Text><Text style={styles.price}>{item.price ? `${Number(item.price).toLocaleString()}₮` : 'Үнэ тохиролцоно'}</Text><Text style={styles.place}>{item.place}</Text><Text style={styles.time}>{item.time}</Text></View>
           </Pressable>
         ))}

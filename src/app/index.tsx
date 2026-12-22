@@ -1,28 +1,26 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset, Spacing } from '@/constants/theme';
-import { API_URL, apiGet, CATEGORIES, Listing } from '@/lib/api';
+import { CATEGORIES } from '@/lib/api';
+import { DEMO_LISTINGS } from '@/data/demo-listings';
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const [items, setItems] = useState<Listing[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Бүх зар');
 
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (query) params.set('q', query);
-    if (category !== 'Бүх зар') params.set('category', category);
-    apiGet(`/api/items${params.size ? `?${params}` : ''}`)
-      .then((data: Listing[]) => setItems(data))
-      .catch((reason) => setError(reason instanceof Error ? reason.message : 'Серверт холбогдож чадсангүй'))
-      .finally(() => setLoading(false));
-  }, [query, category]);
+  const { width } = useWindowDimensions();
+  const columns = width >= 680 ? 3 : 2;
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const items = DEMO_LISTINGS.filter((item) => {
+    const matchesCategory = category === 'Бүх зар' || item.category === category;
+    const matchesQuery = !normalizedQuery || [item.title, item.place, item.category].some((value) => value.toLowerCase().includes(normalizedQuery));
+    return matchesCategory && matchesQuery;
+  });
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -46,9 +44,7 @@ export default function HomeScreen() {
         ))}
       </ScrollView>
 
-      {loading && <ActivityIndicator size="small" color="#2859D6" style={{ marginTop: 18 }} />}
-      {!!error && <Text style={styles.error}>{error}</Text>}
-      {!loading && !error && items.length === 0 && (
+      {items.length === 0 && (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}><Text style={styles.emptyIconText}>⌕</Text></View>
           <Text style={styles.emptyTitle}>Зар олдсонгүй</Text>
@@ -58,17 +54,18 @@ export default function HomeScreen() {
       )}
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.feed, { paddingBottom: insets.bottom + BottomTabInset + Spacing.three }]}>
+        <View style={[styles.grid, { columnGap: width >= 680 ? 12 : 8 }]}>
         {items.map((item) => (
-          <Pressable key={item.id} style={styles.card} onPress={() => router.push({ pathname: '/item/[id]', params: { id: String(item.id) } })}>
-            {item.image ? <Image source={{ uri: `${API_URL}${item.image}` }} style={styles.itemImage} /> : <View style={[styles.itemImage, styles.imagePlaceholder]}><Text style={styles.placeholderText}>{item.category?.slice(0, 2).toUpperCase()}</Text></View>}
+          <Pressable key={item.id} style={[styles.card, { width: (width - Spacing.three * 2 - (columns - 1) * (width >= 680 ? 12 : 8)) / columns }]} onPress={() => router.push({ pathname: '/item/[id]', params: { id: String(item.id) } })}>
+            {item.image ? <Image source={{ uri: item.image }} style={styles.itemImage} resizeMode="cover" /> : <View style={[styles.itemImage, styles.imagePlaceholder]}><Text style={styles.placeholderText}>{item.category?.slice(0, 2).toUpperCase()}</Text></View>}
             <View style={styles.cardBody}>
-              <View style={styles.cardTop}><Text style={styles.condition}>{item.condition || 'Шинэ'}</Text><Text style={styles.time}>{item.time}</Text></View>
               <Text numberOfLines={2} style={styles.title}>{item.title}</Text>
               <Text style={styles.price}>{item.price ? `${Number(item.price).toLocaleString()}₮` : 'Үнэ тохиролцоно'}</Text>
               <Text numberOfLines={1} style={styles.place}>{item.place}</Text>
             </View>
           </Pressable>
         ))}
+        </View>
       </ScrollView>
     </View>
   );
@@ -88,9 +85,10 @@ const styles = StyleSheet.create({
   categoryChipActive: { backgroundColor: '#2859D6', borderColor: '#2859D6' },
   categoryText: { color: '#667085', fontSize: 12, fontWeight: '700' },
   categoryTextActive: { color: '#FFFFFF' },
-  feed: { paddingHorizontal: Spacing.three, gap: 10 },
-  card: { minHeight: 118, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 10, flexDirection: 'row', gap: 12, borderWidth: 1, borderColor: '#EEF1F6' },
-  itemImage: { width: 92, height: 98, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  feed: { paddingHorizontal: Spacing.three },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 },
+  card: { minHeight: 238, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 8, gap: 8, borderWidth: 1, borderColor: '#EEF1F6' },
+  itemImage: { width: '100%', height: 150, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   imagePlaceholder: { backgroundColor: '#DCE5F5' },
   placeholderText: { color: '#46536A', fontSize: 22, fontWeight: '800' },
   cardBody: { flex: 1, justifyContent: 'center', gap: 5 },
