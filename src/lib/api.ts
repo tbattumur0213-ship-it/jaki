@@ -14,15 +14,33 @@ export async function apiGet(path: string) {
   return response.json();
 }
 
-export async function apiPostForm(path: string, fields: Record<string, string>, file?: { uri: string; name: string; type: string }) {
+export type Listing = {
+  id: number;
+  title: string;
+  place: string;
+  description: string;
+  category: string;
+  price?: number;
+  phone?: string;
+  condition?: string;
+  image?: string;
+  time: string;
+  owner_id?: number;
+  owner_name?: string;
+  views?: number;
+};
+
+export const CATEGORIES = ['Электрон бараа', 'Автомашин', 'Үл хөдлөх', 'Хувцас', 'Гэр ахуй', 'Үйлчилгээ', 'Бусад'];
+
+export async function apiPostForm(path: string, fields: Record<string, string>, files?: { uri: string; name: string; type: string }[]) {
   const form = new FormData();
   Object.entries(fields).forEach(([key, value]) => form.append(key, value));
 
-  if (file) {
+  if (files?.[0]) {
     form.append('image', {
-      uri: file.uri,
-      name: file.name,
-      type: file.type,
+      uri: files[0].uri,
+      name: files[0].name,
+      type: files[0].type,
     } as unknown as Blob);
   }
 

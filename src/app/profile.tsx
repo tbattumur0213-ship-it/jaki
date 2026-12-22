@@ -12,7 +12,7 @@ export default function ProfileScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
+  const [user, setUser] = useState<{ id: number; name: string; email: string } | null>(null);
 
   async function submitAuth() {
     try {
@@ -44,7 +44,7 @@ export default function ProfileScreen() {
           <Pressable onPress={() => setMode(mode === 'login' ? 'register' : 'login')}><Text style={styles.switchText}>{mode === 'login' ? 'Шинэ бүртгэл үүсгэх' : 'Бүртгэлтэй хэрэглэгчээр нэвтрэх'}</Text></Pressable>
         </>
       )}
-      {user && <Pressable style={styles.primaryButton} onPress={() => setUser(null)}><Text style={styles.primaryText}>Гарах</Text></Pressable>}
+      {user && <><View style={styles.stats}><View style={styles.stat}><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>Миний зар</Text></View><View style={styles.stat}><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>Хадгалсан</Text></View><View style={styles.stat}><Text style={styles.statValue}>0</Text><Text style={styles.statLabel}>Чат</Text></View></View><Pressable style={styles.primaryButton} onPress={() => setUser(null)}><Text style={styles.primaryText}>Гарах</Text></Pressable></>}
       <Pressable style={styles.secondaryButton} onPress={() => router.push('/post')}><Text style={styles.secondaryText}>Миний зарууд</Text></Pressable>
     </View>
   );
@@ -52,7 +52,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F7FC', paddingHorizontal: Spacing.three, gap: 12 },
-  profile: { height: 180, backgroundColor: '#FFFFFF', borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  profile: { height: 180, backgroundColor: '#FFFFFF', borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 8, borderWidth: 1, borderColor: '#EEF1F6' },
   avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#EAF0FF', alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: '#2459D3', fontSize: 28, fontWeight: '800' },
   name: { color: '#1F2937', fontSize: 16, fontWeight: '700' },
@@ -63,4 +63,8 @@ const styles = StyleSheet.create({
   secondaryText: { color: '#2459D3', fontWeight: '700' },
   input: { height: 48, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E3E7EF', borderRadius: 12, paddingHorizontal: 14 },
   switchText: { color: '#2459D3', textAlign: 'center', fontWeight: '700' },
+  stats: { height: 78, backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#EEF1F6', flexDirection: 'row', alignItems: 'center' },
+  stat: { flex: 1, alignItems: 'center', gap: 4 },
+  statValue: { color: '#2859D6', fontSize: 18, fontWeight: '800' },
+  statLabel: { color: '#667085', fontSize: 11, fontWeight: '700' },
 });
