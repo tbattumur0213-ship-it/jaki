@@ -3,7 +3,9 @@ import { CirclePlus, Home, MessageCircle, Search, UserRound } from 'lucide-react
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const FINDIT_BLUE = '#2859D6';
+import { FindItColors } from '@/constants/theme';
+
+const FINDIT_BLUE = FindItColors.primary;
 const FINDIT_INACTIVE = '#7C8699';
 
 const tabs = [
@@ -127,6 +129,6 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   featuredIconActive: {
-    backgroundColor: '#1948C0',
+    backgroundColor: FindItColors.secondary,
   },
 });

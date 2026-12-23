@@ -1,4 +1,14 @@
 :root {
+  --primary: #2859D6;
+  --secondary: #7657E8;
+  --success: #18BFA0;
+  --accent: #FFAD55;
+  --background: #F3F5FC;
+  --card: #FFFFFF;
+  --text: #182747;
+  --muted: #9299A8;
+  --border: #E5E9F2;
+  --radius: 18px;
   --font-display:
     Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
     Segoe UI Symbol, Noto Color Emoji;

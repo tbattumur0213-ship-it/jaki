@@ -7,10 +7,23 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+export const FindItColors = {
+  primary: '#2859D6',
+  secondary: '#7657E8',
+  success: '#18BFA0',
+  accent: '#FFAD55',
+  background: '#F3F5FC',
+  card: '#FFFFFF',
+  text: '#182747',
+  muted: '#9299A8',
+  border: '#E5E9F2',
+  darkText: '#1A2A52',
+} as const;
+
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
+    text: FindItColors.text,
+    background: FindItColors.background,
     backgroundElement: '#F0F0F3',
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
