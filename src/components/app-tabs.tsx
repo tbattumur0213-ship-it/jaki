@@ -3,6 +3,9 @@ import { CirclePlus, Home, MessageCircle, Search, UserRound } from 'lucide-react
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+const FINDIT_BLUE = '#2859D6';
+const FINDIT_INACTIVE = '#7C8699';
+
 const tabs = [
   { name: 'index', label: 'Нүүр', icon: Home },
   { name: 'search', label: 'Хайлт', icon: Search },
@@ -52,7 +55,7 @@ function FindItTabBar({ state, navigateToTab }: FindItTabBarProps) {
 
           return (
             <Pressable key={tab.name} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={tab.label} onPress={onPress} onLongPress={onLongPress} style={styles.tab}>
-              <Icon size={23} color={focused ? '#2859D6' : '#98A2B3'} strokeWidth={focused ? 2.4 : 2} />
+              <Icon size={23} color={focused ? FINDIT_BLUE : FINDIT_INACTIVE} strokeWidth={focused ? 2.5 : 2} />
               <Text style={[styles.label, focused && styles.labelActive]}>{tab.label}</Text>
             </Pressable>
           );
@@ -86,7 +89,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#EEF1F6',
+    borderTopColor: '#DCE5F5',
+    shadowColor: '#1A2A52',
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -3 },
+    elevation: 12,
   },
   tab: {
     flex: 1,
@@ -96,23 +104,23 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   label: {
-    color: '#98A2B3',
+    color: FINDIT_INACTIVE,
     fontSize: 11,
     lineHeight: 14,
     fontWeight: '700',
   },
   labelActive: {
-    color: '#2859D6',
+    color: FINDIT_BLUE,
   },
   featuredIcon: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#2859D6',
+    backgroundColor: FINDIT_BLUE,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: -14,
-    shadowColor: '#2859D6',
+    shadowColor: FINDIT_BLUE,
     shadowOpacity: 0.22,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
